@@ -66,7 +66,7 @@ class TableItemModel {
   final Widget? leading;
 
   /// When non-null, the row background is painted with this color, overriding
-  /// any alternating row color.
+  /// any alternating row color and the color of [MedalTable.rowDecoration].
   final Color? highlightColor;
 
   /// Rank movement indicator, rendered when [MedalTable.showTrend] is true.

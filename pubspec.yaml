@@ -1,6 +1,6 @@
 name: medal_table
 description: A medal table showing ranking. It can be made into a table with different information by changing the settings
-version: 3.1.0
+version: 4.0.0
 repository: https://github.com/ozdemirberkay/medal-table
 topics:
   - widget
@@ -19,12 +19,13 @@ screenshots:
     path: screenshots/shared_ranks_dark.png
 
 environment:
-  sdk: ^3.8.0
-  flutter: ">=3.32.0"
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.0.0
 
 dev_dependencies:
   flutter_test:

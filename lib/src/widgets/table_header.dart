@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Width reserved for the trend column so headers and rows stay aligned.
 const double kTrendColumnWidth = 24;
@@ -53,16 +53,7 @@ class TableHeader extends StatelessWidget {
           Expanded(
             flex: valueFlex,
             child: Row(
-              children: [
-                for (final title in valueTitles)
-                  Expanded(
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: headerTextStyle,
-                    ),
-                  ),
-              ],
+              children: [for (final title in valueTitles) _cell(title, 1)],
             ),
           ),
           if (showTrend) const SizedBox(width: kTrendColumnWidth),

@@ -1,3 +1,21 @@
+## 4.0.0
+> **Breaking change.** The package now uses `material_ui`, Flutter's standalone
+> Material library, instead of the deprecated `package:flutter/material.dart`.
+> No `MedalTable` or `TableItemModel` API has changed.
+
+### Changed
+* Theme colors are read from the `material_ui` theme. Apps that still use
+  `package:flutter/material.dart` get the default light colors for numbered
+  badges and the "same" trend marker; migrate the app to `material_ui`, or stay
+  on 3.1.0 until you do.
+* With several value columns, the default screen-reader label names each
+  column: "Rank 1, USA, Gold 40, Silver 44, Bronze 42".
+* Minimum SDK is now Dart 3.12 / Flutter 3.44.
+
+### Fixed
+* Tappable rows use the surrounding text style, like all other rows.
+* `highlightColor` is no longer hidden by a color set in `rowDecoration`.
+
 ## 3.1.0
 
 ### Added

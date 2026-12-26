@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'models/table_item_model.dart';
 import 'widgets/table_header.dart';
@@ -130,7 +130,8 @@ class MedalTable extends StatelessWidget {
 
   /// Builds the label screen readers announce for each row.
   ///
-  /// Defaults to an English label such as "Rank 1, Real Madrid, 15"; provide
+  /// Defaults to an English label such as "Rank 1, Real Madrid, 15", or
+  /// "Rank 1, USA, Gold 40, Silver 44" with several [valueTitles]; provide
   /// this to localize or reword it.
   final MedalTableSemanticsLabelBuilder? semanticsLabelBuilder;
 
@@ -280,6 +281,7 @@ class MedalTable extends StatelessWidget {
       return TableItem(
         item: item,
         rank: ranks[index],
+        valueTitles: resolvedValueTitles,
         itemTextStyle: itemTextStyle,
         medalColors: medalColors,
         backgroundColor: _backgroundFor(item, index + 1),

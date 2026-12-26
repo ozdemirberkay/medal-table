@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/table_item_model.dart';
 import 'table_header.dart';
@@ -17,13 +17,18 @@ class TableItem extends StatelessWidget {
   /// 1-based rank used to pick the default medal / badge.
   final int rank;
 
+  /// Value column titles, announced with each value by screen readers when
+  /// there is more than one column.
+  final List<String> valueTitles;
+
   final TextStyle? itemTextStyle;
   final List<Color> medalColors;
 
   /// Resolved background color (highlight or alternating), or null.
   final Color? backgroundColor;
 
-  /// Extra decoration applied to the row (merged over [backgroundColor]).
+  /// Extra decoration applied to the row. Its color wins over
+  /// [backgroundColor], but not over [TableItemModel.highlightColor].
   final BoxDecoration? decoration;
 
   final int leadingFlex;
@@ -44,6 +49,7 @@ class TableItem extends StatelessWidget {
     super.key,
     required this.item,
     required this.rank,
+    required this.valueTitles,
     required this.itemTextStyle,
     required this.medalColors,
     required this.backgroundColor,
@@ -112,12 +118,22 @@ class TableItem extends StatelessWidget {
     }
   }
 
+  /// The value at [index] as screen readers announce it: "Gold 40" when there
+  /// are several titled columns, just "40" otherwise.
+  String _valueLabel(int index) {
+    final String value = _values[index].toString();
+    if (_values.length < 2 || _values.length != valueTitles.length) {
+      return value;
+    }
+    return '${valueTitles[index]} $value'.trim();
+  }
+
   String _defaultSemanticsLabel() {
     return <String?>[
       'Rank $rank',
       item.title,
-      for (final value in _values)
-        if (value != null) value.toString(),
+      for (int i = 0; i < _values.length; i++)
+        if (_values[i] != null) _valueLabel(i),
       if (showTrend)
         switch (item.trend) {
           TrendDirection.up => 'moving up',
@@ -131,7 +147,6 @@ class TableItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Row row = Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Expanded(
           flex: leadingFlex,
@@ -162,7 +177,9 @@ class TableItem extends StatelessWidget {
     );
 
     final BoxDecoration? resolvedDecoration = decoration != null
-        ? decoration!.copyWith(color: decoration!.color ?? backgroundColor)
+        ? decoration!.copyWith(
+            color: item.highlightColor ?? decoration!.color ?? backgroundColor,
+          )
         : (backgroundColor != null
               ? BoxDecoration(color: backgroundColor)
               : null);
@@ -175,6 +192,9 @@ class TableItem extends StatelessWidget {
     final Widget content = tappable
         ? Material(
             type: MaterialType.transparency,
+            // Material would otherwise reset the text style to the theme's,
+            // making tappable rows look different from the others.
+            textStyle: DefaultTextStyle.of(context).style,
             child: InkWell(
               onTap: item.onItemPressed,
               borderRadius: resolvedDecoration?.borderRadius?.resolve(

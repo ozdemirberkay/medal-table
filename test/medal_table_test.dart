@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medal_table/medal_table.dart';
@@ -170,6 +170,79 @@ void main() {
 
       await gesture.up();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('tappable rows keep the surrounding text style', (
+      tester,
+    ) async {
+      const Color color = Color(0xff00ff00);
+      await tester.pumpWidget(
+        _wrap(
+          DefaultTextStyle(
+            style: const TextStyle(color: color),
+            child: MedalTable(
+              leadingTitle: 'Rank',
+              labelTitle: 'Team',
+              valueTitle: 'Titles',
+              items: [
+                const TableItemModel(title: 'Plain', value: 2),
+                TableItemModel(
+                  title: 'Tappable',
+                  value: 1,
+                  onItemPressed: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      for (final title in ['Plain', 'Tappable']) {
+        final RichText text = tester.widget(
+          find.descendant(
+            of: find.text(title),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(text.text.style?.color, color, reason: title);
+      }
+    });
+
+    testWidgets('highlightColor wins over the rowDecoration color', (
+      tester,
+    ) async {
+      const Color highlight = Color(0xffff0000);
+      const Color rowColor = Color(0xff0000ff);
+      await tester.pumpWidget(
+        _wrap(
+          const MedalTable(
+            leadingTitle: 'Rank',
+            labelTitle: 'Team',
+            valueTitle: 'Titles',
+            rowDecoration: BoxDecoration(color: rowColor),
+            items: [
+              TableItemModel(title: 'Plain', value: 2),
+              TableItemModel(
+                title: 'Highlighted',
+                value: 1,
+                highlightColor: highlight,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      Color? background(String title) {
+        final Container container = tester.widget(
+          find
+              .ancestor(of: find.text(title), matching: find.byType(Container))
+              .first,
+        );
+        return (container.decoration! as BoxDecoration).color;
+      }
+
+      expect(background('Plain'), rowColor);
+      expect(background('Highlighted'), highlight);
     });
 
     testWidgets('renders multiple value columns', (tester) async {
@@ -534,6 +607,33 @@ void main() {
 
       expect(_rowSemantics(tester, 'A').label, 'Rank 1, A, 1, moving up');
       handle.dispose();
+    });
+
+    testWidgets('default label names each of several value columns', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          const MedalTable(
+            leadingTitle: 'Rank',
+            labelTitle: 'Country',
+            valueTitles: ['Gold', 'Silver', 'Bronze'],
+            items: [
+              TableItemModel(title: 'USA', values: [40, 44, 42]),
+              TableItemModel(title: 'Japan', values: [20, null, 13]),
+            ],
+          ),
+        ),
+      );
+
+      expect(
+        _rowSemantics(tester, 'USA').label,
+        'Rank 1, USA, Gold 40, Silver 44, Bronze 42',
+      );
+      expect(
+        _rowSemantics(tester, 'Japan').label,
+        'Rank 2, Japan, Gold 20, Bronze 13',
+      );
     });
 
     testWidgets('semanticsLabelBuilder overrides the label', (tester) async {

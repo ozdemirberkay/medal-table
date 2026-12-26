@@ -97,8 +97,9 @@ scroll under a fixed header and are built lazily — or wrap the table in a
 
 ### Localizing the screen-reader label
 
-Each row is announced once, e.g. "Rank 1, Real Madrid, 15". To change or
-translate it:
+Each row is announced once, e.g. "Rank 1, Real Madrid, 15". With several value
+columns, each value is announced with its column title: "Rank 1, USA, Gold 40,
+Silver 44, Bronze 42". To change or translate it:
 
 ```dart
 MedalTable(
@@ -119,29 +120,19 @@ final updated = item.copyWith(value: 16, clearHighlightColor: true);
 ## Installation
 [Installing](https://pub.dev/packages/medal_table/install)
 
-## Migrating from 2.x
+## Migrating from 3.x
 
-`firstItem` / `secondItem` / `thirdItem` are replaced by a single `items` list,
-and the API is now exported from one file:
+Version 4.0 uses [`material_ui`](https://pub.dev/packages/material_ui) instead
+of the deprecated `package:flutter/material.dart`, and needs Flutter 3.44 or
+newer. Your `MedalTable` code stays the same, but the table now reads its theme
+colors from `material_ui`, so your app should use it too:
 
 ```dart
-// Before (2.x)
-import 'package:medal_table/view/medal_table.dart';
-MedalTable(
-  firstItem: TableItemModel(title: 'Real Madrid', value: 15),
-  secondItem: TableItemModel(title: 'Milan', value: 7),
-  thirdItem: TableItemModel(title: 'Liverpool', value: 6),
-  // ...
-);
+// Before
+import 'package:flutter/material.dart';
 
-// After (3.0)
-import 'package:medal_table/medal_table.dart';
-MedalTable(
-  items: const [
-    TableItemModel(title: 'Real Madrid', value: 15),
-    TableItemModel(title: 'Milan', value: 7),
-    TableItemModel(title: 'Liverpool', value: 6),
-  ],
-  // ...
-);
+// After
+import 'package:material_ui/material_ui.dart';
 ```
+
+If your app isn't ready to migrate, stay on `medal_table: ^3.1.0`.
